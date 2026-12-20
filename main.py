@@ -49,19 +49,35 @@ CONCEPTS = [
 ]
 
 
-def score(concept):
+def score_concept(concept):
+    """Weighted concept score: deliciousness counts double (judge brief)."""
     _, delicious, practical, vivid, feasible = concept
     return 2 * delicious + practical + vivid + feasible
 
 
+def pick_winner(concepts=CONCEPTS):
+    """Return the highest-scoring concept; ties keep list order."""
+    return max(concepts, key=score_concept)
+
+
+def assemble_sentence(action=ACTION, transformation=TRANSFORMATION,
+                      combine=COMBINE, payoff=PAYOFF):
+    """Join the four named fragments into the single entry sentence."""
+    return f"{action} {transformation}, {combine} {payoff}."
+
+
 def compose():
-    winner = max(CONCEPTS, key=score)
+    winner = pick_winner()
     assert winner[0] == "fried tomato paste", winner
-    sentence = f"{ACTION} {TRANSFORMATION}, {COMBINE} {PAYOFF}."
-    # Gate checks: exactly one sentence, 1..180 characters, non-blank.
+    sentence = assemble_sentence()
+    # Gate checks: exactly one sentence, 1..180 characters, non-blank,
+    # no line breaks, no doubled spaces, and no other sentence-ending
+    # punctuation that would smuggle in a second sentence.
     assert 1 <= len(sentence) <= 180, len(sentence)
     assert sentence.count(".") == 1 and sentence.endswith(".")
-    assert sentence.strip()
+    assert not any(mark in sentence for mark in ("!", "?", "\n", "\r"))
+    assert "  " not in sentence
+    assert sentence.strip() == sentence
     return sentence
 
 
